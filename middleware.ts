@@ -7,10 +7,14 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (
+    pathname === "/" || 
     pathname.startsWith("/login") ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api/logout") ||
-    pathname === "/favicon.ico"
+    pathname.startsWith("/api/contacto") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/logo-icantina.png" ||
+    pathname === "/logo-icantina2.png"
   ) {
     return NextResponse.next();
   }
