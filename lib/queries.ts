@@ -12,6 +12,7 @@ export type MealLog = {
   valor_refeicao: number;
   consumed_at: string;
   created_at: string;
+  entry_method: string | null;
 };
 
 export type Employee = {
@@ -77,6 +78,7 @@ export async function getDashboardSummary(
     cantina: string;
     valor_refeicao: number;
     consumed_at: string;
+    entry_method: string | null;
   };
 
   const rows: Row[] = [];
@@ -89,7 +91,7 @@ export async function getDashboardSummary(
     const { data, error } = await supabaseAdmin
       .from("meal_log")
       .select(
-        "employee_id, meal_type_id, cantina, valor_refeicao, consumed_at"
+        "employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, entry_method"
       )
       .eq("client_id", clientId)
       .eq("is_deleted", false)
@@ -205,7 +207,7 @@ export async function getRecentMealLogs(clientId: string, limit = 50) {
   const { data, error } = await supabaseAdmin
     .from("meal_log")
     .select(
-      "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at"
+      "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at, entry_method"
     )
     .eq("client_id", clientId)
     .eq("is_deleted", false)
@@ -219,7 +221,7 @@ export async function getMealLogsCreatedAfter(clientId: string, afterIso: string
   const { data, error } = await supabaseAdmin
     .from("meal_log")
     .select(
-      "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at"
+      "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at, entry_method"
     )
     .eq("client_id", clientId)
     .eq("is_deleted", false)
@@ -243,7 +245,7 @@ export async function getMealLogsToday(clientId: string, cantina?: string) {
     let query = supabaseAdmin
       .from("meal_log")
       .select(
-        "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at"
+        "id, employee_id, meal_type_id, cantina, valor_refeicao, consumed_at, created_at, entry_method"
       )
       .eq("client_id", clientId)
       .eq("is_deleted", false)
@@ -335,7 +337,7 @@ export async function getEmployeeMealHistory(
 ) {
   let query = supabaseAdmin
     .from("meal_log")
-    .select("id, meal_type_id, cantina, valor_refeicao, consumed_at")
+    .select("id, meal_type_id, cantina, valor_refeicao, consumed_at, entry_method")
     .eq("client_id", clientId)
     .eq("employee_id", employeeClientEntityId)
     .eq("is_deleted", false)
@@ -439,7 +441,7 @@ export async function getMealLogsForReport(
   let query = supabaseAdmin
     .from("meal_log")
     .select(
-      "id, employee_id, meal_type_id, cantina, consumed_at",
+      "id, employee_id, meal_type_id, cantina, consumed_at, entry_method",
       { count: "exact" }
     )
     .eq("is_deleted", false)
@@ -513,7 +515,7 @@ export async function getMealLogsForExport(
     let query = supabaseAdmin
       .from("meal_log")
       .select(
-        "id, employee_id, meal_type_id, cantina, consumed_at"
+        "id, employee_id, meal_type_id, cantina, consumed_at, entry_method"
       )
       .eq("client_id", clientId)
       .eq("is_deleted", false)
@@ -589,7 +591,7 @@ export async function getMealLogsForExportPaged(
   // 2. Montar a Query Base de meal_log (Adicionado o sufixo de horas para precisão)
   let query = supabaseAdmin
     .from("meal_log")
-    .select("employee_id, meal_type_id, cantina, consumed_at")
+    .select("employee_id, meal_type_id, cantina, consumed_at, entry_method")
     .eq("client_id", clientId)
     .eq("is_deleted", false)
     .gte("consumed_at", `${dateStart}T00:00:00`)

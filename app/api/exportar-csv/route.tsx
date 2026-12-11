@@ -41,6 +41,10 @@ export async function GET(request: NextRequest) {
 
   // Helper para escapar caracteres especiais do CSV (como aspas e vírgulas)
   const escapeCSV = (val: string) => `"${val.replace(/"/g, '""')}"`;
+  const formatarMetodo = (entryMethod: string | null) => {
+    const metodo = entryMethod?.trim().toUpperCase();
+    return metodo === "MANUAL" || metodo === "CRACHA" ? metodo : "-";
+  };
 
   // 2. Configurar o Stream de Resposta
   const encoder = new TextEncoder();
@@ -50,7 +54,7 @@ export async function GET(request: NextRequest) {
       controller.enqueue(encoder.encode("\uFEFF"));
       
       // Escrever títulos das colunas do CSV
-      const headers = ["No Interno", "Nome do colaborador", "Empresa", "Tipo de refeicao", "Cantina", "Data", "Hora"];
+      const headers = ["No Interno", "Nome do colaborador", "Empresa", "Tipo de refeicao", "Metodo", "Cantina", "Data", "Hora"];
       controller.enqueue(encoder.encode(headers.join(",") + "\n"));
 
       let paginaAtual = 1;
@@ -89,6 +93,7 @@ export async function GET(request: NextRequest) {
             escapeCSV(employeeNames[l.employee_id] ?? "-"),
             escapeCSV(empresaNomes[employeeEmpresaId[l.employee_id]] ?? "-"),
             escapeCSV(mealTypes.get(String(l.meal_type_id))?.nome ?? String(l.meal_type_id)),
+            escapeCSV(formatarMetodo(l.entry_method)),
             escapeCSV(l.cantina || "Principal"),
             escapeCSV(dataMZ),
             escapeCSV(horaMZ)

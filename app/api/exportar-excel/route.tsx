@@ -43,6 +43,10 @@ export async function GET(request: NextRequest) {
     for (const emp of empresas) {
       empresaNomes[emp.client_entity_id] = emp.nome;
     }
+    const formatarMetodo = (entryMethod: string | null) => {
+      const metodo = entryMethod?.trim().toUpperCase();
+      return metodo === "MANUAL" || metodo === "CRACHA" ? metodo : "-";
+    };
 
     // 2. Criar o Workbook em modo clássico para extração segura de Buffer
     const workbook = new ExcelJS.Workbook();
@@ -53,6 +57,7 @@ export async function GET(request: NextRequest) {
       { header: "Nome do colaborador", key: "colaborador", width: 35 },
       { header: "Empresa", key: "empresa", width: 25 },
       { header: "Tipo de refeição", key: "tipo", width: 20 },
+      { header: "Método", key: "metodo", width: 12 },
       { header: "Cantina", key: "cantina", width: 20 },
       { header: "Data", key: "data", width: 15 },
       { header: "Hora", key: "hora", width: 15 }
@@ -101,6 +106,7 @@ export async function GET(request: NextRequest) {
           colaborador: employeeNames[l.employee_id] ?? "-",
           empresa: empresaNomes[employeeEmpresaId[l.employee_id]] ?? "-",
           tipo: mealTypes.get(String(l.meal_type_id))?.nome ?? String(l.meal_type_id),
+          metodo: formatarMetodo(l.entry_method),
           cantina: l.cantina || "Principal",
           data: dataHora,
           hora: dataHora.toLocaleTimeString("pt-MZ")
@@ -118,7 +124,7 @@ export async function GET(request: NextRequest) {
           };
           
            // 2. CORREÇÃO: Se for a coluna 6 (Data), aplicar a máscara de formatação do Excel
-          if (colNumber === 6) {
+          if (colNumber === 7) {
             cell.numFmt = 'dd/mm/yyyy'; // Define o formato visual no Excel, mas mantendo o valor como data/número
           }
           if (colNumber === 2 || colNumber === 3) {

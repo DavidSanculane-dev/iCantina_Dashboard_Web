@@ -136,6 +136,10 @@ async function RelatoriosConteudo({
   const employeeNames: Record<string, string> = {};
   const employeeCodigos: Record<string, string> = {};
   const employeeEmpresaId: Record<string, string> = {};
+  const formatarMetodo = (entryMethod: string | null) => {
+    const metodo = entryMethod?.trim().toUpperCase();
+    return metodo === "MANUAL" || metodo === "CRACHA" ? metodo : "-";
+  };
 
   for (const e of employees) {
     employeeNames[e.client_entity_id] = e.nome;
@@ -160,6 +164,7 @@ async function RelatoriosConteudo({
         colaborador: employeeNames[l.employee_id] ?? "-",
         empresa: empresaNomes[employeeEmpresaId[l.employee_id]] ?? "-",
         tipo: mealTypes.get(String(l.meal_type_id))?.nome ?? String(l.meal_type_id),
+        metodo: formatarMetodo(l.entry_method),
         cantina: l.cantina || "Principal",
         data: dataHora.toLocaleDateString("pt-MZ"),
         hora: dataHora.toLocaleTimeString("pt-MZ"),
@@ -224,6 +229,7 @@ async function RelatoriosConteudo({
               <th className="px-5 py-3">Nome do colaborador</th>
               <th className="px-5 py-3">Empresa</th>
               <th className="px-5 py-3">Tipo de refeição</th>
+              <th className="px-5 py-3">Método</th>
               <th className="px-5 py-3">Cantina</th>
               <th className="px-5 py-3">Data</th>
               <th className="px-5 py-3">Hora</th>
@@ -252,6 +258,10 @@ async function RelatoriosConteudo({
                 {r.tipo}
               </td>
 
+              <td className="px-5 py-3 font-medium text-slate-700">
+                {r.metodo}
+              </td>
+
               <td className="px-5 py-3 text-slate-600">
                 {r.cantina}
               </td>
@@ -269,7 +279,7 @@ async function RelatoriosConteudo({
           {rows.length === 0 && (
             <tr>
               <td
-                colSpan={7}
+                colSpan={8}
                 className="px-5 py-8 text-center text-slate-400"
               >
                 Nenhum registo encontrado para os filtros selecionados.

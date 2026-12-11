@@ -34,6 +34,11 @@ export default function RefeicoesLiveTable({
     if (cantinaFiltro !== "todas" && log.cantina !== cantinaFiltro) return false;
     return true;
   };
+
+  const formatarMetodo = (entryMethod: string | null) => {
+    const metodo = entryMethod?.trim().toUpperCase();
+    return metodo === "MANUAL" || metodo === "CRACHA" ? metodo : "-";
+  };
   
   useEffect(() => {
    
@@ -78,6 +83,7 @@ export default function RefeicoesLiveTable({
             <tr>
               <th className="py-2">Colaborador</th>
               <th className="py-2">Tipo de refeição</th>
+              <th className="py-2">Método</th>
               <th className="py-2">Cantina</th>
               <th className="py-2">Valor</th>
               <th className="py-2">Hora</th>
@@ -89,6 +95,9 @@ export default function RefeicoesLiveTable({
                 <td className="py-2">{employeeNames[log.employee_id] ?? "Colaborador removido"}</td>
                 <td className="py-2">
                   {mealTypeNames[String(log.meal_type_id)] ?? log.meal_type_id}
+                </td>
+                <td className="py-2 font-medium text-slate-700">
+                  {formatarMetodo(log.entry_method)}
                 </td>
                 <td className="py-2">{log.cantina}</td>
                 <td className="py-2">
@@ -104,7 +113,7 @@ export default function RefeicoesLiveTable({
             ))}
             {logs.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-6 text-center text-slate-400">
+                <td colSpan={6} className="py-6 text-center text-slate-400">
                   Sem registos ainda.
                 </td>
               </tr>
